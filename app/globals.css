@@ -1,0 +1,574 @@
+@import "tailwindcss";
+
+/* ============================================================
+   TOKENS — "Saddle & Brass". One look, no toggle.
+   The cowboy theme lives in the type and the color, not in ornament.
+   Contrast (WCAG, computed): bone on saddle 13.9:1 · bone on tooled 11.6:1 ·
+   tan on saddle 8.4:1 · tan on tooled 7.0:1 · brass on saddle 8.9:1 ·
+   ink on brass 8.9:1 · concho on tooled 5.6:1 · unpaid on tooled 6.1:1 ·
+   --text-3 on saddle 4.6:1 (marks only, same rule as before).
+   ============================================================ */
+
+:root {
+  --bg:           #2A1A12;            /* saddle — the page */
+  --bg-deep:      #1F120C;            /* the bar, sheets, the splash */
+  --fill:         #3D2718;            /* tooled leather — cards */
+  --fill-press:   #4A3020;
+  --separator:    rgba(245, 233, 208, 0.12);
+  --photo-edge:   rgba(233, 181, 59, 0.35);  /* brass hairline on every image */
+
+  --text:         #F5E9D0;            /* bone */
+  --text-2:       #CDB48F;            /* tan — secondary text */
+  --text-3:       #9C8262;            /* marks only: chevrons, dots, glyphs */
+
+  --accent:       #E9B53B;            /* brass */
+  --accent-press: #C9961F;
+  --accent-tint:  rgba(233, 181, 59, 0.14);
+  --on-accent:    #1F120C;            /* ink on a brass button */
+
+  --red:          #C8442B;            /* rodeo red — the type shadow */
+  --paid:         #4FB3A9;            /* concho turquoise */
+  --unpaid:       #F0937E;            /* red, lifted enough to read on brown */
+
+  --kraft:        #EAD9B5;            /* the WANTED poster */
+  --kraft-ink:    #2A1A12;
+  --kraft-rule:   rgba(42, 26, 18, 0.35);
+
+  /* System font for anything you have to read a sentence of. */
+  --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+                "Inter", system-ui, sans-serif;
+  /* Google Fonts, linked in app/layout.tsx. Lexend Exa is the label face;
+     Rye is the wood type, drawn twice by <Marquee>: a red copy underneath
+     as the shade, a brass copy nudged up-left on top as the face. */
+  --font-wide:    "Lexend Exa", "Rockwell", Georgia, serif;
+  --font-marquee: "Rye", "Rockwell", Georgia, serif;
+  --font-marquee-fill:   "Rye", "Rockwell", Georgia, serif;
+
+  --tabbar-h: 49px;                   /* iOS spec, + safe area below */
+  --nav-h: 44px;                      /* docked compact header */
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg:          var(--bg);
+  --color-bg-deep:     var(--bg-deep);
+  --color-fill:        var(--fill);
+  --color-fill-press:  var(--fill-press);
+  --color-separator:   var(--separator);
+  --color-photo-edge:  var(--photo-edge);
+  --color-text:        var(--text);
+  --color-text-2:      var(--text-2);
+  --color-text-3:      var(--text-3);
+  --color-accent:      var(--accent);
+  --color-accent-press:var(--accent-press);
+  --color-accent-tint: var(--accent-tint);
+  --color-on-accent:   var(--on-accent);
+  --color-red:         var(--red);
+  --color-paid:        var(--paid);
+  --color-unpaid:      var(--unpaid);
+  --color-kraft:       var(--kraft);
+  --color-kraft-ink:   var(--kraft-ink);
+  --font-sans:         var(--font-stack);
+  --font-wide:         var(--font-wide);
+  --font-marquee:      var(--font-marquee);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+
+@layer base {
+* { -webkit-tap-highlight-color: transparent; }
+
+/* The leather grain is on <html>, under everything, so no fixed overlay has
+   to sit above the content and fight iOS scrolling. Bone-tinted noise at
+   ~8% — enough that the page isn't a flat swatch, not enough to read. */
+html {
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.96  0 0 0 0 0.91  0 0 0 0 0.82  0 0 0 0.09 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-stack);
+  font-size: 17px;             /* Body is 17px, not 15. iOS, not web. */
+  line-height: 1.35;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none; /* we own pull-to-refresh */
+}
+
+button, a { touch-action: manipulation; }
+button { font: inherit; color: inherit; text-align: left; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+}
+
+@layer components {
+/* ============================================================
+   TYPE
+   Wood type for the big moments, the wide face for labels, the system
+   font for anything that's a sentence.
+   ============================================================ */
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---- the marquee: two layers of Rye ----
+   The bottom layer is the shade, in red; the top layer is the letter face,
+   in brass, nudged up and left so the red shows as a drop shade. Faces stay
+   BRASS and the shade RED: the other way round is hard to read. The top
+   layer stays hidden until FontGate confirms the font loaded, and until
+   then the bottom layer paints in brass, so the fallback is one readable
+   serif, never red-on-brown. The nudge uses left/top, not a transform. */
+.marquee {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--font-marquee);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--mq-fill, var(--accent));
+  font-variant-numeric: tabular-nums;
+}
+html[data-fonts="ready"] .marquee { color: var(--mq, var(--red)); }
+.marquee > span {
+  position: absolute; left: -0.045em; top: -0.045em;
+  visibility: hidden;
+  pointer-events: none;
+}
+html[data-fonts="ready"] .marquee > span { visibility: visible; }
+.marquee-fill { font-family: var(--font-marquee-fill); color: var(--mq-fill, var(--accent)); }
+.marquee-ink  { --mq: var(--red); --mq-fill: var(--kraft-ink); }
+
+.t-countdown-label {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--accent);
+}
+.t-eyebrow {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.t-dateline {
+  font-family: var(--font-wide); font-weight: 400;
+  font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.t-balance {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 34px; letter-spacing: 0; line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.t-large-title {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 28px; letter-spacing: 0.02em; line-height: 1.1;
+}
+.t-card-title {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 17px; letter-spacing: 0.02em; line-height: 1.25;
+}
+.t-row {
+  font-family: var(--font-wide); font-weight: 400;
+  font-size: 15px; letter-spacing: 0.01em; line-height: 1.3;
+}
+.t-row-strong {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 15px; letter-spacing: 0.01em; line-height: 1.3;
+}
+.t-button {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.t-meta {
+  font-size: 15px; font-weight: 400; color: var(--text-2); line-height: 1.3;
+}
+.t-caption {
+  font-size: 13px; font-weight: 400; color: var(--text-2); line-height: 1.35;
+}
+.t-soft-17 { font-size: 17px; color: var(--text-2); }
+
+/* ============================================================
+   GROUPED LISTS — saddle page, tooled-leather cards.
+   A bone hairline inside the card so it has an edge; no shadow.
+   ============================================================ */
+
+.group {
+  background: var(--fill);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(245, 233, 208, 0.08);
+}
+
+/* Label, then a stitched brass rule running out to the edge. */
+.group-header {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-2);
+  padding: 0 4px 8px;
+}
+.group-header::after {
+  content: "";
+  flex: 1; height: 1px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 9px);
+  opacity: 0.45;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;                    /* 44×44 minimum touch target */
+  padding: 11px 16px;
+  font-size: 17px;
+  background: transparent;
+  transition: background-color 120ms ease-out;
+}
+
+/* Inset separators — they begin at the text, not the card edge. */
+.row + .row::before,
+.row + .row-group::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--sep-inset, 16px);
+  right: 0;
+  height: 1px;
+  background: var(--separator);
+}
+
+.row-tap { cursor: pointer; }
+.row-tap:active { background: var(--fill-press); }
+
+/* A total rule reads heavier than a separator. */
+.row-total::before { background: rgba(245, 233, 208, 0.28) !important; left: 16px !important; }
+
+.chevron { flex: none; color: var(--text-3); }
+
+/* ============================================================
+   BUTTONS — brass pill, ink text. Secondary is an outline.
+   Press feedback darkens the fill. Never scale a button.
+   ============================================================ */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+  border-radius: 980px;
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0 22px;
+  height: 48px;
+  white-space: nowrap;
+  transition: background-color 120ms ease-out, color 120ms ease-out, opacity 120ms ease-out;
+  user-select: none;
+}
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:active { background: var(--accent-press); }
+.btn-primary:disabled { opacity: 0.4; }
+
+.btn-secondary {
+  background: transparent; color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.btn-secondary:active { background: var(--accent-tint); }
+.btn-secondary:disabled { opacity: 0.4; }
+
+/* small pill — used for Directions / Copy / RSVP rows */
+.btn-sm { height: 36px; padding: 0 14px; font-size: 11px; letter-spacing: 0.1em; }
+
+.btn-on { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.btn-on:active { background: var(--accent-press); }
+
+.btn-tertiary {
+  display: inline-flex; align-items: center; gap: 2px;
+  color: var(--accent);
+  font-family: var(--font-wide); font-weight: 400;
+  font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  transition: opacity 120ms ease-out;
+}
+.btn-tertiary:active { opacity: 0.7; }
+
+.link { color: var(--accent); transition: opacity 120ms ease-out; }
+.link:active { opacity: 0.7; }
+
+/* ============================================================
+   PHOTOS — a sepia lean and a brass hairline, so every picture belongs
+   to the same room. Locked ratios, fill behind, no drop shadow.
+   ============================================================ */
+
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  background: var(--fill);
+  overflow: hidden;
+  isolation: isolate;
+}
+.photo::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--photo-edge);
+  pointer-events: none;
+}
+.photo img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: sepia(0.3) saturate(0.95) contrast(1.04);
+}
+
+.r-hero { border-radius: 18px; }
+.r-grid { border-radius: 12px; }
+.r-thumb { border-radius: 8px; }
+
+/* Cards scale on press. Buttons never do. */
+.press-card { transition: transform 150ms ease-out; }
+.press-card:active { transform: scale(0.98); }
+
+/* ============================================================
+   THE TIMELINE — Plan. A stitched line down the left, a brass dot per
+   stop. Plain stops are for reading; a stop with a place is a .tl-tile.
+   ============================================================ */
+
+.timeline {
+  position: relative;
+  margin: 0; padding: 4px 0 0 28px;
+  list-style: none;
+}
+.timeline::before {
+  content: "";
+  position: absolute; left: 6px; top: 10px; bottom: 6px;
+  width: 1px;
+  background: repeating-linear-gradient(180deg, var(--accent) 0 4px, transparent 4px 9px);
+  opacity: 0.45;
+}
+.tl-item { position: relative; padding: 2px 0 16px; }
+.tl-item:last-child { padding-bottom: 4px; }
+.tl-item::before {
+  content: "";
+  position: absolute; left: -27px; top: 6px;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);          /* the line passes behind the dot */
+}
+.tl-title {
+  display: block;
+  font-family: var(--font-wide); font-weight: 400;
+  font-size: 15px; letter-spacing: 0.01em; line-height: 1.3;
+}
+.tl-next .tl-title { font-weight: 700; color: var(--accent); }
+.tl-next::before { width: 13px; height: 13px; left: -28px; top: 5px; }
+.tl-meta { display: block; font-size: 15px; color: var(--text-2); line-height: 1.3; padding-top: 2px; }
+.tl-time {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent);
+}
+/* A stop with a place: a leather card in the line, thumbnail left. Tapping
+   opens the place's page. The dot stays on the line, level with the title. */
+.tl-tile {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; margin-top: -8px; padding: 10px 12px 10px 10px;
+  text-align: left;
+  background: var(--fill);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(245, 233, 208, 0.08);
+}
+.tl-item:has(.tl-tile)::before { top: 16px; }
+
+/* ============================================================
+   THE WANTED POSTER — every empty state, and the after-trip page.
+   ============================================================ */
+
+.wanted {
+  width: min(100%, 280px);
+  background: var(--kraft);
+  color: var(--kraft-ink);
+  border-radius: 14px;
+  padding: 18px 16px 16px;
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 1px var(--kraft-rule),
+    inset 0 0 0 5px var(--kraft),
+    inset 0 0 0 6px var(--kraft-rule);
+}
+.wanted-face {
+  display: block; width: 140px; height: 140px; margin: 10px auto 8px;
+  border-radius: 10px; overflow: hidden; background: #DCC8A0;
+  box-shadow: 0 0 0 2px var(--kraft-ink);
+}
+.wanted-face img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 6px; }
+.wanted-label {
+  font-family: var(--font-wide); font-weight: 700;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.wanted-sub {
+  font-family: var(--font-wide); font-weight: 300;
+  font-size: 11px; letter-spacing: 0.06em; color: #5A4028; margin-top: 4px;
+}
+.wanted-msg { font-size: 14px; line-height: 1.35; margin-top: 10px; color: var(--kraft-ink); }
+
+/* ============================================================
+   THE SPLASH — three lines from lib/site.ts, two seconds, once per open.
+   A sibling of #app-shell, never inside it: fixed + a transformed
+   ancestor is the trap this repo has hit twice.
+   ============================================================ */
+
+.splash {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px;
+  background-color: var(--bg-deep);
+  background-image: radial-gradient(ellipse at 50% 45%, rgba(233, 181, 59, 0.10), transparent 60%);
+  padding: 0 24px;
+}
+.splash-line { width: 100%; text-align: center; opacity: 0; }
+.splash[data-go] .splash-line { animation: stamp-in 420ms cubic-bezier(0.2, 0.9, 0.2, 1.1) both; }
+.splash[data-go] .splash-line:nth-child(2) { animation-delay: 160ms; }
+.splash[data-go] .splash-line:nth-child(3) { animation-delay: 320ms; }
+/* The hat, spinning under the line. The wrapper stamps in; the image
+   spins — two elements, so the two animations don't fight. */
+.splash-face { width: 132px; height: 132px; margin-top: 16px; opacity: 0; }
+.splash-face img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+  animation: spin 1.3s linear infinite;
+}
+.splash[data-go] .splash-face { animation: stamp-in 420ms cubic-bezier(0.2, 0.9, 0.2, 1.1) both; }
+.splash[data-out] { animation: splash-out 300ms ease-in both; }
+
+/* ============================================================
+   CHROME
+   ============================================================ */
+
+.blur-bar {
+  background: rgba(31, 18, 12, 0.88);
+  -webkit-backdrop-filter: saturate(140%) blur(20px);
+  backdrop-filter: saturate(140%) blur(20px);
+}
+
+.hairline-top { box-shadow: inset 0 1px 0 0 rgba(245, 233, 208, 0.14); }
+.hairline-bottom { box-shadow: inset 0 -1px 0 0 rgba(245, 233, 208, 0.14); }
+
+.sheet-panel { background: var(--bg-deep); box-shadow: inset 0 1px 0 0 rgba(233, 181, 59, 0.35); }
+
+.safe-b { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* Page gutter — one value, used everywhere. */
+.gutter { padding-left: 16px; padding-right: 16px; }
+
+/* Content clears the tab bar. */
+.tab-scroll {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 24px);
+}
+}
+
+/* ============================================================
+   MOTION — restrained. The splash is the one place it shows off.
+   ============================================================ */
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse-soft { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+@keyframes stamp-in {
+  0%   { opacity: 0; transform: scale(1.35) rotate(-3deg); }
+  60%  { opacity: 1; transform: scale(0.97) rotate(0.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes splash-out {
+  to { opacity: 0; transform: scale(1.04); }
+}
+
+@layer components {
+.anim-tab { animation: fade-in 150ms ease-out both; }
+.anim-sheet { animation: sheet-up 340ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+.anim-scrim { animation: scrim-in 240ms ease-out both; }
+.anim-spin { animation: spin 900ms linear infinite; }
+
+.skeleton {
+  position: relative;
+  background: var(--fill);
+  overflow: hidden;
+  border-radius: 8px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute; inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(245, 233, 208, 0.10), transparent);
+  animation: shimmer 1.4s infinite;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .anim-spin { animation: pulse-soft 1.4s ease-in-out infinite !important; }
+  .press-card:active { transform: none; }
+  .splash-line, .splash-face { opacity: 1 !important; }
+}
+
+@layer components {
+/* Hide scrollbars on horizontal rails without losing the scroll. */
+.no-bar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+
+#app-shell {
+  transform-origin: 50% 0%;
+  transition: transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+              border-radius 340ms cubic-bezier(0.32, 0.72, 0, 1),
+              filter 340ms ease-out;
+}
+html[data-sheet-open] #app-shell {
+  transform: scale(0.94) translateY(env(safe-area-inset-top, 8px));
+  border-radius: 14px;
+  overflow: hidden;
+  filter: brightness(0.75);
+}
+}
+
+/* Thin brass line under the nav while revalidating in the background. */
+@keyframes indeterminate {
+  0%   { transform: translateX(-100%) scaleX(0.4); }
+  50%  { transform: translateX(10%)  scaleX(0.7); }
+  100% { transform: translateX(100%) scaleX(0.4); }
+}
+@layer components {
+.refresh-line {
+  position: fixed;
+  left: 0; right: 0;
+  top: calc(var(--nav-h) + env(safe-area-inset-top, 0px));
+  height: 2px;
+  z-index: 35;
+  overflow: hidden;
+  pointer-events: none;
+}
+.refresh-line::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: indeterminate 1.1s ease-in-out infinite;
+}
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Placeholder mascot: a cowboy hat. Replace with a cut-out photo of the
+       groom (public/mascot.png, transparent, 512x512) and point MASCOT_SRC
+       in components/Mascot.tsx at it. SETUP-GUIDE.md step 6. -->
+  <g fill="#E9B53B" stroke="#C8442B" stroke-width="10" stroke-linejoin="round">
+    <path d="M56 300c40 52 120 76 200 76s160-24 200-76c-24 6-52 4-80-4-4 38-60 52-120 52s-116-14-120-52c-28 8-56 10-80 4z"/>
+    <path d="M144 300c0-70 14-150 54-168 22-10 40 18 58 18s36-28 58-18c40 18 54 98 54 168-30 24-70 32-112 32s-82-8-112-32z"/>
+  </g>
+  <path d="M146 282c32 18 70 24 110 24s78-6 110-24" fill="none" stroke="#2A1A12" stroke-width="16" stroke-linecap="round"/>
+</svg>
